@@ -45,6 +45,21 @@ int main(void)
 	CHECK(pw_problem_kind("Unknown error", "The last Internet connection failed. Try again in a few seconds") == PW_PROB_RETRY);
 	CHECK(pw_problem_kind("x", "The Psion's Internet connection is still busy with the last attempt - wait a moment and try again") == PW_PROB_RETRY);
 	CHECK(pw_problem_kind("x", "The Internet connection is still busy - try again in a moment") == PW_PROB_RETRY);
+	/* (1.11) no default Internet service: psiglue's words, as they are and after other words */
+	CHECK(pw_problem_kind("Unknown error", "No default Internet service. Set one up in the Control panel") == PW_PROB_NO_SERVICE);
+	CHECK(pw_problem_kind("x", "Could not connect: no default Internet service") == PW_PROB_NO_SERVICE);
+	CHECK(pw_problem_kind("x", "the login to the Internet service failed") == PW_PROB_NO_LINK);
+	{
+		PwRoute net = { 1, 0, "", 0 }, helper = { 1, 1, "192.0.2.7", 8081 };
+		const char *why = "No default Internet service. Set one up in the Control panel";
+		/* a web helper on a computer is not blamed for it */
+		CHECK(pw_problem_for_route(PW_PROB_NO_SERVICE, why, &helper) == PW_PROB_NO_SERVICE);
+		pw_problem_html(page, sizeof(page), "https://www.bbc.co.uk/news", PW_PROB_NO_SERVICE, why, &net);
+		CHECK(strstr(page, "There is no default Internet service. Set one up in Internet in the Control panel.") != NULL);
+		CHECK(strstr(page, "cable") == NULL && strstr(page, "modem may be") == NULL && strstr(page, "WiFi") == NULL);
+		CHECK(strstr(page, "about:cmd-test") != NULL && strstr(page, "Try again") != NULL);
+		CHECK(!strcmp(pw_problem_short(PW_PROB_NO_SERVICE, &net), "No default Internet service. Set one up in the Control panel"));
+	}
 
 	for (k = 0; k < PW_PROB_COUNT; k++) {
 		const PwRoute *r = k % 3 == 0 ? &direct : k % 3 == 1 ? &atom : &pp;

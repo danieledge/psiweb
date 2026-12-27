@@ -36,6 +36,11 @@ int pw_problem_kind(const char *aEngineWhy, const char *aConnWhy)
 		    || has(c, "connection is busy - try again")
 		    || has(c, "connection is still busy"))
 			return PW_PROB_RETRY;
+		/* (1.11) psiglue's "No default Internet service. Set one up in the
+		   Control panel": it read "No connection - the cable may be out, no
+		   network address yet, or dial-up failed" */
+		if (has(c, "no default internet service"))
+			return PW_PROB_NO_SERVICE;
 		if (starts(c, "Clock not set")) return PW_PROB_CLOCK;     /* (0.98) pwcert.c */
 		if (has(c, "clock") || has(c, "out of date") || has(c, "expired") || has(c, "not valid yet"))
 			return PW_PROB_CERT_DATE;
@@ -167,6 +172,8 @@ static const char *cause(int aKind, const PwRoute *r)
 		return "The Psion's clock is not set, so no site's certificate can be checked - set the date first (Time, Ctrl+T)";
 	case PW_PROB_RETRY:
 		return "The last connection has just failed - try again in a few seconds";
+	case PW_PROB_NO_SERVICE:
+		return "There is no default Internet service. Set one up in Internet in the Control panel.";
 	case PW_PROB_HELPER:	/* (its address: pw_problem_html) */
 		return "The web helper did not answer - PsiProxy may not be running on that computer, or the computer may be off or off the network";
 	default:
@@ -195,6 +202,7 @@ const char *pw_problem_short(int aKind, const PwRoute *r)
 	case PW_PROB_CLOCK:      return "The Psion's clock is not set - set the date first (Time, Ctrl+T)";
 	case PW_PROB_HELPER:     return "The web helper did not answer - PsiProxy may not be running";
 	case PW_PROB_RETRY:      return "The last connection failed. Try again in a few seconds";
+	case PW_PROB_NO_SERVICE: return "No default Internet service. Set one up in the Control panel";
 	default:                 return "The page did not come";
 	}
 }

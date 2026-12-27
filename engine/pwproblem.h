@@ -28,6 +28,8 @@ enum
 	PW_PROB_HELPER,         /* (1.03) the web helper on a computer (PsiProxy) did not answer */
 	PW_PROB_RETRY,          /* (1.03) not tried: the connection before it failed moments ago (psiglue holds
 	                           off for a few seconds), so nothing is known about the network */
+	PW_PROB_NO_SERVICE,     /* (1.11) no default Internet service is set up on the Psion (NetDial -3006,
+	                           psiglue's "No default Internet service"): not the cable, the modem or the site */
 	PW_PROB_COUNT
 	};
 
